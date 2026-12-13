@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kevin Topete | Aerodynamics</title>
+<meta name="description" content="Aerodynamics and vehicle development work by Kevin Topete: rear wing and front wing design, parametric chassis, and on-track test correlation for Global Formula Racing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1115'/%3E%3Cpath d='M6 22h20l-3-5H9z' fill='%23e8eaed'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#ffffff;
+    --ink:#0f1115;
+    --ink-2:#3d4450;
+    --muted:#6b7381;
+    --line:#e3e6ea;
+    --surface:#f6f7f9;
+    --accent:#b3121d;
+    --max:1060px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0}
+  a{color:inherit}
+  img{display:block;max-width:100%;height:auto}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);z-index:10}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:66px}
+  .brand{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:19px;text-decoration:none;white-space:nowrap}
+  .brand span{color:var(--muted);font-family:inherit}
+  nav{display:flex;gap:26px;font-size:14.5px}
+  nav a{text-decoration:none;color:var(--ink-2);padding:4px 0;border-bottom:2px solid transparent}
+  nav a:hover{color:var(--ink);border-color:var(--accent)}
+
+  .hero{padding:72px 0 56px;border-bottom:1px solid var(--line)}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+  .eyebrow{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 18px}
+  .hero h1{font-size:clamp(38px,5.2vw,60px);line-height:1.05;margin-bottom:20px}
+  .hero p.lede{font-size:19.5px;color:var(--ink-2);margin:0 0 30px;max-width:38ch}
+  .actions{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-contact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 26px;font-size:16.5px;color:var(--ink-2)}
+  .hero-contact a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
+  .hero-contact a:hover{border-color:var(--accent)}
+  .hero-contact .sep{color:var(--muted)}
+  .btn{display:inline-block;text-decoration:none;font-size:15px;font-weight:600;padding:12px 22px;border-radius:2px;border:1px solid var(--ink);background:var(--ink);color:#fff}
+  .btn:hover{background:#000}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--ink)}
+  figure{margin:0}
+  .hero figure img{border-radius:3px;box-shadow:0 18px 44px -22px rgba(15,17,21,.45)}
+  .hero-photo img{width:100%;height:clamp(360px,42vw,520px);object-fit:cover;object-position:50% 18%}
+  @media (max-width:860px){.hero-photo img{height:min(78vh,520px);object-position:50% 16%}}
+  figcaption{font-size:13px;color:var(--muted);margin-top:10px}
+
+  .stats{border-bottom:1px solid var(--line);background:var(--surface)}
+  .stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;padding-top:34px;padding-bottom:22px}
+  .stat .v{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:34px;line-height:1;letter-spacing:-.02em}
+  .stat .pm{display:inline-block;position:relative;width:.64em;height:.8em;margin-right:.02em}
+  .stat .pm .pmi{position:static;display:block;font-size:.8em}
+  .stat .pm .pmi span{position:absolute;left:0;right:0;text-align:center;line-height:1}
+  .stat .pm .pmi span:first-child{top:-.055em}
+  .stat .pm .pmi span:last-child{top:.3em}
+  .stat .k{font-size:13px;color:var(--muted);margin-top:8px;display:block}
+  .stats .wins{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:0;padding-bottom:26px}
+  .stats .wins .label{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--ink)}
+  .stats .wins .years{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .stats .wins a{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-size:14.5px;font-weight:700;letter-spacing:.01em;line-height:1;padding:8px 16px;border-radius:999px}
+  .stats .wins a:hover{background:#8f0e17}
+  .stats .wins a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  section{padding:78px 0}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:8px}
+  .sec-head h2{font-size:clamp(26px,3vw,34px)}
+  .sec-head p{color:var(--muted);font-size:14.5px;margin:0}
+
+  .project{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:44px 0;border-top:1px solid var(--line)}
+  .project:first-of-type{border-top:none;padding-top:28px}
+  .project.no-fig{grid-template-columns:1fr;max-width:74ch}
+  .project h3{font-size:23px;margin-bottom:6px}
+  .project .meta{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+  .project ul{margin:0;padding-left:20px;color:var(--ink-2)}
+  .project li{margin-bottom:9px}
+  .project li b{color:var(--ink);font-weight:600}
+  .project figure img{border-radius:3px;border:1px solid var(--line);background:#fff}
+  .project figure video{width:100%;height:auto;display:block;border-radius:3px;border:1px solid var(--line);background:#000}
+  .project-wide{grid-template-columns:1fr}
+  .project-wide .txt{max-width:74ch}
+  .project .test-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:26px;align-items:start}
+  .project .test-gallery .shot img{aspect-ratio:auto;object-fit:contain}
+
+  .split{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:start}
+  .split .figs{display:grid;gap:22px}
+  .split .figs img{border-radius:3px;border:1px solid var(--line);background:#fff}
+  .list-clean{list-style:none;margin:22px 0 0;padding:0}
+  .list-clean li{padding:13px 0;border-top:1px solid var(--line);font-size:15.5px;color:var(--ink-2)}
+  .list-clean li b{color:var(--ink);font-weight:600}
+
+  .about{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .about .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px}
+  .about p{color:var(--ink-2);margin:0 0 16px}
+  .kv{font-size:15px;color:var(--ink-2)}
+  .kv dt{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:18px}
+  .kv dd{margin:4px 0 0}
+  .kv dt:first-of-type{margin-top:0}
+
+  footer{padding:46px 0 60px;font-size:14px;color:var(--muted)}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+  footer a:hover{border-color:var(--accent)}
+  footer .contact-links{display:flex;gap:22px;flex-wrap:wrap}
+
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+  .rw-block{border-top:1px solid var(--line);padding:44px 0 8px}
+  .rw-block.lead{border-top:none;padding-top:28px}
+  .rw-block h3{font-size:23px;margin-bottom:6px}
+  .rw-block .meta{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
+  .rw-block .shot img{aspect-ratio:3/4}
+  .rw-block .shot.wide{grid-column:1/-1}
+  .rw-block .shot.wide img{aspect-ratio:auto;object-fit:contain}
+  .rw-block ul{margin:0 0 6px;padding-left:20px;color:var(--ink-2);max-width:76ch}
+  .rw-block li{margin-bottom:9px}
+  .shot{padding:0;border:1px solid var(--line);background:#fff;border-radius:3px;overflow:hidden;cursor:zoom-in;line-height:0}
+  .shot img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .35s ease}
+  .shot:hover img,.shot:focus-visible img{transform:scale(1.045)}
+  .shot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .lb{position:fixed;inset:0;z-index:50;display:none;background:rgba(10,11,14,.93);padding:28px}
+  .lb.open{display:grid;place-items:center}
+  .lb figure{margin:0;max-width:min(1100px,92vw);text-align:center}
+  .lb img{max-width:100%;max-height:74vh;width:auto;margin:0 auto;border-radius:3px;background:#fff}
+  .lb figcaption{color:#cfd2d8;font-size:14px;margin-top:16px;line-height:1.5}
+  .lb button{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);color:#fff;width:46px;height:46px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
+  .lb button:hover{background:rgba(255,255,255,.18)}
+  .lb .prev{left:22px;top:50%;transform:translateY(-50%)}
+  .lb .next{right:22px;top:50%;transform:translateY(-50%)}
+  .lb .close{right:22px;top:22px}
+
+  @media (max-width:860px){
+    .hero{padding:48px 0 40px}
+    .hero-grid,.project,.split,.about .grid{grid-template-columns:1fr;gap:32px}
+    .stats .wrap{grid-template-columns:1fr 1fr;gap:22px}
+    .gallery{grid-template-columns:repeat(2,1fr);gap:10px}
+    .test-gallery{grid-template-columns:1fr}
+    .lb .prev{left:8px} .lb .next{right:8px} .lb .close{right:8px;top:8px}
+    nav{display:none}
+    section{padding:56px 0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">Kevin Topete <span>· Aerodynamics</span></a>
+    <nav>
+      <a href="#work">Last season</a>
+      <a href="#progress">In progress</a>
+      <a href="#rd">R&amp;D</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Aerodynamics · Vehicle Development</p>
+        <h1>Aerodynamic design proven on track.</h1>
+        <p class="lede">Mechanical engineering senior at Oregon State University, graduating March 2027. I lead aerodynamic design for Global Formula Racing.</p>
+          <p class="hero-contact">
+            <span><a href="mailto:kevin.topete36@gmail.com">kevin.topete36@gmail.com</a></span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span><a href="tel:+18583345652">858-334-5652</a></span>
+          </p>
+          <div class="actions">
+            <a class="btn" href="assets/resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+            <a class="btn ghost" href="#work">See the work</a>
+        </div>
+      </div>
+      <figure class="hero-photo">
+        <img src="assets/kevin.jpg" alt="Kevin Topete with the Global Formula Racing car" width="1333" height="2000">
+        <figcaption>Learning from what came before, pushing to improve on what is.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="wrap">
+      <div class="stat"><div class="v">+8.5%</div><span class="k">Rear wing CLA</span></div>
+      <div class="stat"><div class="v">+7%</div><span class="k">Overall vehicle CLA</span></div>
+      <div class="stat"><div class="v">2nd</div><span class="k">Season leading DRS</span></div>
+      <div class="stat"><div class="v"><span class="pm" role="img" aria-label="plus or minus"><span class="pmi" aria-hidden="true"><span>+</span><span>−</span></span></span>5%</div><span class="k">Coast-down drag vs. simulation error</span></div>
+    </div>
+    <div class="wrap wins">
+      <span class="label">Competition wins</span>
+      <span class="years"><a href="https://www.linkedin.com/feed/update/urn:li:activity:7391593566185275392/" target="_blank" rel="noopener">FSAE 2025</a><a href="https://lnkd.in/p/gNnUBZ_2" target="_blank" rel="noopener">FSAE 2026</a><a href="https://lnkd.in/p/gynZ8xpS" target="_blank" rel="noopener">FSS 2026</a><a href="https://lnkd.in/p/gitiDH7q" target="_blank" rel="noopener">FSG 2026</a></span>
+    </div>
+  </div>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Last season</h2>
+        <p>2026 car: the full aero package and chassis, designed before it ran.</p>
+      </div>
+
+      <div class="rw-block lead">
+        <h3>Rear wing: design, structure and build</h3>
+        <p class="meta">Aerodynamics · FEA · DRS · Composites · In-house build</p>
+          <ul>
+            <li>Took <b>full responsibility for the rear wing</b>: the multi-element mainplane, the multi-element upper flaps and the beam wing, plus the endplates and swan-neck mounting.</li>
+            <li>Owned the internal spar and rib structure and the <b>ASSI light integration</b>.</li>
+            <li>Led the DRS end to end: set the force loads, mechanical advantage targets and servo torque spec, compared candidate mechanisms in a SWOT, and optimised flap angles in STAR-CCM+, with the mechanism mounted outside the endplate and serviceable with the wing on the car.</li>
+            <li>Ran <b>FEA on the internal structure</b>, with the rib and spar layout carrying the aero load through the endplates while keeping the assembly stiff.</li>
+            <li>Designed and built the moulds for every flap, then did the composite layup, bagging and oven cure in-house, cutting and bonding the ribs, through assembly and sign-off before the car ran, with the livery applied to the wing too.</li>
+            <li>Delivered <b>+8.5% rear wing CLA</b> and <b>+7% overall vehicle CLA</b> over the previous package.</li>
+          </ul>
+        <div class="gallery">
+          <button class="shot" data-cap="Rear wing on the car, multi-element assembly with endplates"><img src="assets/rw26-01.jpg" alt="Rear wing fitted to the car" width="1333" height="2000"></button>
+          <button class="shot" data-cap="Wing assembly with mounts, spar and flap hardware"><img src="assets/rw26-02.jpg" alt="Rear wing assembly with mounting hardware" width="1125" height="2000"></button>
+          <button class="shot" data-cap="DRS linkage outside the endplate, single servo through the bell crank to the flap"><img src="assets/rw26-03.jpg" alt="DRS linkage outside the endplate" width="1125" height="2000"></button>
+          <button class="shot" data-cap="Internals: ribs, spar pockets and lightening holes before closure"><img src="assets/rw26-04.jpg" alt="Rear wing internals with ribs and lightening holes" width="1125" height="2000"></button>
+          <button class="shot" data-cap="Rib and spar set, CNC-cut and ready to bond"><img src="assets/rw26-05.jpg" alt="Rib and spar set ready to bond" width="1125" height="2000"></button>
+          <button class="shot wide" data-cap="STAR-CCM+ streamline field over the rear wing, velocity through the multi-element section"><img src="assets/rw-cfd.jpg" alt="STAR-CCM+ streamline plot of the rear wing with a velocity colour scale" width="1438" height="775"></button>
+        </div>
+      </div>
+
+      <article class="project">
+        <div class="txt">
+          <h3>Fully parametric chassis</h3>
+          <p class="meta">CAD architecture · Rules compliance · Aero integration · Bodywork</p>
+          <ul>
+            <li>Built the chassis as a <b>multi-part parametric model</b> in Siemens NX, driven by a parameter workbook, with <b>two international Formula Student rule sets</b> encoded as constraints.</li>
+            <li>Diffuser angle came out of <b>STAR-CCM+ design studies</b>, and the diffuser sits deliberately on the pitch axis of the vehicle concept.</li>
+            <li>The chassis pre-development study gave a <b>9.6% increase in vehicle CLA</b> with a <b>5% decrease in vehicle Cd</b>.</li>
+            <li>Most constraints were self-set: the battery container and both hoops are parametric parts in their own right, and each drives important chassis dimensions. Change any of them and the chassis rebuilds around it. Front hoop dimensions are parametric, and the roll hoop follows the Percy templates and self-imposed values.</li>
+            <li>Packaged the <b>inverter and every other necessary device inside the chassis volume</b>, with vehicle dynamics and aerodynamics setting the layout priorities.</li>
+            <li>Designed the bodywork around it (nosecone, pedal box cover, rear fairing and splitter), iterated through a few versions and still unfinished.</li>
+          </ul>
+        </div>
+        <figure>
+          <img src="assets/rd-12.jpg" alt="Chassis final parametric concept, top view" width="1200" height="1720">
+          <figcaption>Final parametric chassis concept, top view.</figcaption>
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <section id="progress" style="background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>In progress</h2>
+        <p>2027 car: DRS, the HV cold plate, the test campaign and a HEEDS workflow.</p>
+      </div>
+
+      <article class="project">
+        <div class="txt">
+          <h3>2nd year leading the DRS development</h3>
+          <p class="meta">Mechanical integration · CFD setup · Optimisation studies</p>
+          <ul>
+            <li>Second year in a row on DRS for the team, owning the mechanical system integration from a single servo through the linkage to the flap.</li>
+            <li>Set up the CFD cases and ran the flap-angle work as <b>optimisation studies in STAR-CCM+</b>, sweeping flap angle and selecting operating points from the study rather than by hand.</li>
+          </ul>
+        </div>
+        <figure>
+          <a href="assets/heeds-study.jpg" target="_blank" rel="noopener"><img src="assets/heeds-study.jpg" alt="Design study dashboard driving STAR-CCM+ runs, with output table and drag history plot" width="1600" height="732"></a>
+          <figcaption>Design study dashboard driving the STAR-CCM+ runs: DRS flap angles against drag and downforce.</figcaption>
+        </figure>
+      </article>
+
+      <article class="project">
+        <div class="txt">
+          <h3>HV Battery ColdPlate Design</h3>
+          <p class="meta">HV battery cooling · CFD · Plate design · Mechanical integration</p>
+          <ul>
+            <li>Set up the cold plate simulation from scratch for the 2027 car's HV battery cooling loop, then designed the plate myself through many iterations with the electrical subteam and direction from the powertrain lead.</li>
+            <li>Packaged the whole plate inside a <b>10.75 mm total design space</b>.</li>
+            <li>Made the drawings sent out for manufacture and did the mechanical integration, including fitting selection.</li>
+            <li>The exposed fittings clear a <b>safety factor of 2.7</b> under the worst-case impact load, shown by hand calculation.</li>
+          </ul>
+        </div>
+        <figure>
+          <img src="assets/hv-coldplate-temperature.png" alt="Cold plate simulation showing coolant temperature across the plate from 40.0 to 48.3 degrees C" width="842" height="385">
+          <figcaption>Coolant temperature across the cold plate, 40.0 to 48.3 °C.</figcaption>
+        </figure>
+      </article>
+
+      <article class="project project-wide">
+        <div class="txt">
+          <h3>Test campaign: straight-line first, then cornering</h3>
+          <p class="meta">Test planning · Instrumentation · Data</p>
+          <ul>
+            <li>Starting with straight-line: <b>Cd is already measured within ±5% of simulation</b>, and the plans for straight-line CLA and balance values are being written.</li>
+            <li>Then implementing the new cornering validation.</li>
+          </ul>
+        </div>
+        <div class="gallery test-gallery">
+          <button class="shot" data-cap="Logged run in MoTeC i2 - accelerations, airspeed vs. GPS speed, total drag, track map"><img src="assets/rd-17.jpg?v=2" alt="MoTeC i2 logged run: acceleration, airspeed and total drag channels" width="1200" height="646"></button>
+          <button class="shot" data-cap="Coast-down - measured drag against speed"><img src="assets/rd-16.jpg" alt="Coast-down drag versus speed plot" width="1200" height="743"></button>
+          <button class="shot" data-cap="CLA derived from steady-state cornering"><img src="assets/rd-19.jpg" alt="CLA equation from steady-state cornering" width="739" height="142"></button>
+          <button class="shot" data-cap="Skid pad geometry - radii from 5 to 40 m"><img src="assets/rd-15.jpg" alt="Skid pad geometry diagram with radii from 5 to 40 metres" width="1200" height="815"></button>
+          <button class="shot" data-cap="Critical corner radius for the cornering programme"><img src="assets/rd-20.jpg" alt="Critical corner radius equation" width="949" height="175"></button>
+        </div>
+      </article>
+
+      <article class="project no-fig">
+        <div class="txt">
+          <h3>Setting up the team's HEEDS workflow</h3>
+          <p class="meta">Workflow setup · NX to STAR-CCM+ · Rear wing</p>
+          <ul>
+            <li>Building the optimisation workflow the team can reuse, with HEEDS driving the <b>NX CAD model into STAR-CCM+</b> so a geometry change runs the CFD and comes back scored without hand-carrying files between tools.</li>
+            <li>Once that foundation is solid, pointing it at the rear wing to produce an <b>optimised wing</b>. This year is about getting the system right first, not forcing a one-off result out of it.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="rd">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>R&amp;D examples</h2>
+        <p>Click any image to step through the set.</p>
+      </div>
+
+      <div class="gallery">
+        <button class="shot" data-cap="Hybrid Front wing concept: front view, compliant to 2026 FSAE & FS Rulebooks"><img src="assets/rd-01.jpg" alt="Hybrid front wing concept, front view" width="1200" height="585"></button>
+        <button class="shot" data-cap="Hybrid FW and parametric chassis combined streamlines"><img src="assets/rd-21.jpg" alt="Hybrid front wing and parametric chassis with combined streamlines in STAR-CCM+" width="970" height="547"></button>
+        <button class="shot" data-cap="Hybrid Front wing concept: front three-quarter view, compliant to 2026 FSAE & FS Rulebooks"><img src="assets/rd-02.jpg" alt="Hybrid front wing concept, front three-quarter view" width="1200" height="602"></button>
+        <button class="shot" data-cap="Hybrid Front wing concept: front three-quarter view, compliant to 2026 FSAE & FS Rulebooks"><img src="assets/rd-03.jpg" alt="Hybrid front wing concept, front three-quarter view" width="1200" height="435"></button>
+        <button class="shot" data-cap="Hybrid Rear wing assembly: front three-quarter view, compliant to 2026 FSAE & FS Rulebooks"><img src="assets/rd-04.jpg" alt="Hybrid rear wing assembly, front three-quarter view" width="1200" height="850"></button>
+        <button class="shot" data-cap="Rear wing concept: three-quarter view, compliant to 2026 FSAE & FS Rulebooks"><img src="assets/rd-05.jpg" alt="Rear wing concept, three-quarter view" width="1200" height="850"></button>
+        <button class="shot" data-cap="Rear wing concept: three-quarter view, compliant to 2026 FSAE & FS Rulebooks"><img src="assets/rd-06.jpg" alt="Rear wing concept, three-quarter view" width="1200" height="697"></button>
+        <button class="shot" data-cap="Rear wing concept: three-quarter view, compliant to 2026 FSAE & FS Rulebooks"><img src="assets/rd-07.jpg" alt="Rear wing concept, three-quarter view" width="1200" height="705"></button>
+        <button class="shot" data-cap="2025 Chassis RnD Concept: three-quarter view, compliant to 2026 FSAE & FS Rulebook "><img src="assets/rd-08.jpg" alt="2025 chassis R&amp;D concept, three-quarter view" width="1200" height="694"></button>
+        <button class="shot" data-cap="2026 Chassis RnD Final Parametric Concept: three-quarter view, compliant to 2026 FSAE & FS Rulebooks"><img src="assets/rd-09.jpg" alt="Chassis final parametric concept, three-quarter view" width="1200" height="587"></button>
+        <button class="shot" data-cap="2026 Chassis RnD Final Parametric Concept: Front view"><img src="assets/rd-10.jpg" alt="Chassis final parametric concept, front view" width="1200" height="1425"></button>
+        <button class="shot" data-cap="2026 Chassis RnD Final Parametric Concept: profile view"><img src="assets/rd-11.jpg" alt="Chassis final parametric concept, profile view" width="1200" height="406"></button>
+        <button class="shot" data-cap="2026 Chassis RnD Final Parametric Concept: top view"><img src="assets/rd-12.jpg" alt="Chassis final parametric concept, top view" width="1200" height="1720"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>About</h2>
+      </div>
+      <div class="grid" style="margin-top:26px">
+        <div>
+          <p>I'm a mechanical engineering senior at Oregon State University with an aerospace focus, graduating in March 2027. I lead aerodynamic design for Global Formula Racing.</p>
+          <p>I also manufacture composite parts and teach composite manufacturing as a teaching assistant.</p>
+          <p>Off the clock I'm usually outside. Surfing is the reset, hikes across Oregon fill the gaps, and time with family is what the rest of the schedule is built around. Otherwise I'm watching movies, and Harry Potter is one of my favourite series.</p>
+          <p>I'm looking for aerodynamics roles in Formula 1, endurance racing and performance road cars, or any other vehicle aerodynamics projects.</p>
+        </div>
+        <dl class="kv">
+          <dt>Focus</dt>
+          <dd>Aerodynamic design, vehicle development, test and correlation</dd>
+          <dt>Aero</dt>
+          <dd>Wing design, airfoil selection, ride-height sensitivity, StarCCM+ angle studies and optimisation</dd>
+          <dt>Design &amp; build</dt>
+          <dd>Parametric CAD in Siemens NX, composite layup, moulds and tooling, plybooks and part weight tracking</dd>
+          <dt>Test &amp; data</dt>
+          <dd>Sensor installation, DAQ, MoTeC i2 math channels, coast-down, skid pad, sim-to-track correlation</dd>
+          <dt>Education</dt>
+          <dd>BS Mechanical Engineering, Oregon State University, expected March 2027</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="wrap">
+      <div>Kevin Topete · Murrieta, California</div>
+      <div class="contact-links">
+        <a href="mailto:kevin.topete36@gmail.com">kevin.topete36@gmail.com</a>
+        <a href="tel:+18583345652">858-334-5652</a>
+        <a href="https://www.linkedin.com/in/kevin-topete-358195288/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+<div class="lb" id="lb" aria-hidden="true" role="dialog" aria-label="Image viewer">
+  <button class="close" type="button" aria-label="Close">&times;</button>
+  <button class="prev" type="button" aria-label="Previous image">&#8249;</button>
+  <button class="next" type="button" aria-label="Next image">&#8250;</button>
+  <figure>
+    <img id="lb-img" src="" alt="">
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+</div>
+
+<script>
+(function () {
+  var lb = document.getElementById('lb');
+  var lbImg = document.getElementById('lb-img');
+  var lbCap = document.getElementById('lb-cap');
+  var group = [];
+  var index = 0;
+
+  function show(n) {
+    index = (n + group.length) % group.length;
+    var shot = group[index];
+    var img = shot.querySelector('img');
+    lbImg.src = img.getAttribute('src');
+    lbImg.alt = img.getAttribute('alt');
+    lbCap.textContent = shot.getAttribute('data-cap') + '  ·  ' + (index + 1) + ' / ' + group.length;
+  }
+
+  function open(shot) {
+    group = Array.prototype.slice.call(shot.closest('.gallery').querySelectorAll('.shot'));
+    show(group.indexOf(shot));
+    lb.classList.add('open');
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function close() {
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.shot'), function (shot) {
+    shot.addEventListener('click', function () { open(shot); });
+  });
+
+  lb.querySelector('.close').addEventListener('click', close);
+  lb.querySelector('.prev').addEventListener('click', function () { show(index - 1); });
+  lb.querySelector('.next').addEventListener('click', function () { show(index + 1); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight') show(index + 1);
+    else if (e.key === 'ArrowLeft') show(index - 1);
+  });
+})();
+</script>
+</body>
+</html>
